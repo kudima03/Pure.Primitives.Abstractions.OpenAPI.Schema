@@ -172,19 +172,19 @@ public sealed record PrimitivesDocumentTransformerTests
     {
         return new()
         {
-            { "INumberByte", JsonSchemaType.Integer, "int32" },
-            { "INumberSByte", JsonSchemaType.Integer, "int32" },
-            { "INumberInt16", JsonSchemaType.Integer, "int32" },
-            { "INumberUInt16", JsonSchemaType.Integer, "int32" },
-            { "INumberInt32", JsonSchemaType.Integer, "int32" },
-            { "INumberUInt32", JsonSchemaType.Integer, "int64" },
-            { "INumberInt64", JsonSchemaType.Integer, "int64" },
-            { "INumberUInt64", JsonSchemaType.Integer, "int64" },
-            { "INumberSingle", JsonSchemaType.Number, "float" },
-            { "INumberDouble", JsonSchemaType.Number, "double" },
-            { "INumberDecimal", JsonSchemaType.Number, "double" },
-            { "INumberIntPtr", JsonSchemaType.Integer, "int64" },
-            { "INumberUIntPtr", JsonSchemaType.Integer, "int64" },
+            { "INumberOfbyte", JsonSchemaType.Integer, "int32" },
+            { "INumberOfSByte", JsonSchemaType.Integer, "int32" },
+            { "INumberOfshort", JsonSchemaType.Integer, "int32" },
+            { "INumberOfushort", JsonSchemaType.Integer, "int32" },
+            { "INumberOfint", JsonSchemaType.Integer, "int32" },
+            { "INumberOfuint", JsonSchemaType.Integer, "int64" },
+            { "INumberOflong", JsonSchemaType.Integer, "int64" },
+            { "INumberOfulong", JsonSchemaType.Integer, "int64" },
+            { "INumberOffloat", JsonSchemaType.Number, "float" },
+            { "INumberOfdouble", JsonSchemaType.Number, "double" },
+            { "INumberOfdecimal", JsonSchemaType.Number, "double" },
+            { "INumberOfIntPtr", JsonSchemaType.Integer, "int64" },
+            { "INumberOfUIntPtr", JsonSchemaType.Integer, "int64" },
         };
     }
 

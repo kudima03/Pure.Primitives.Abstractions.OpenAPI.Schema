@@ -18,24 +18,51 @@ public sealed class PrimitivesDocumentTransformer : IOpenApiDocumentTransformer
             ["ITime"] = new() { Type = JsonSchemaType.String, Format = "time" },
             ["IDateTime"] = new() { Type = JsonSchemaType.String, Format = "date-time" },
             ["IDayOfWeek"] = new() { Type = JsonSchemaType.Integer },
-            // INumber<T> — ASP.NET Core OpenAPI concatenates the base name with the CLR type-argument name
-            ["INumberByte"] = new() { Type = JsonSchemaType.Integer, Format = "int32" },
-            ["INumberSByte"] = new() { Type = JsonSchemaType.Integer, Format = "int32" },
-            ["INumberInt16"] = new() { Type = JsonSchemaType.Integer, Format = "int32" },
-            ["INumberUInt16"] = new() { Type = JsonSchemaType.Integer, Format = "int32" },
-            ["INumberInt32"] = new() { Type = JsonSchemaType.Integer, Format = "int32" },
-            ["INumberUInt32"] = new() { Type = JsonSchemaType.Integer, Format = "int64" },
-            ["INumberInt64"] = new() { Type = JsonSchemaType.Integer, Format = "int64" },
-            ["INumberUInt64"] = new() { Type = JsonSchemaType.Integer, Format = "int64" },
-            ["INumberSingle"] = new() { Type = JsonSchemaType.Number, Format = "float" },
-            ["INumberDouble"] = new() { Type = JsonSchemaType.Number, Format = "double" },
-            ["INumberDecimal"] = new()
+            // INumber<T> — ASP.NET Core OpenAPI names a closed generic type
+            // "<name>Of<argument>". The argument is the C# keyword for the types it knows
+            // by keyword (byte, short, int, ...) and the CLR type name for the rest
+            // (SByte, IntPtr, UIntPtr).
+            ["INumberOfbyte"] = new() { Type = JsonSchemaType.Integer, Format = "int32" },
+            ["INumberOfSByte"] = new()
+            {
+                Type = JsonSchemaType.Integer,
+                Format = "int32",
+            },
+            ["INumberOfshort"] = new()
+            {
+                Type = JsonSchemaType.Integer,
+                Format = "int32",
+            },
+            ["INumberOfushort"] = new()
+            {
+                Type = JsonSchemaType.Integer,
+                Format = "int32",
+            },
+            ["INumberOfint"] = new() { Type = JsonSchemaType.Integer, Format = "int32" },
+            ["INumberOfuint"] = new() { Type = JsonSchemaType.Integer, Format = "int64" },
+            ["INumberOflong"] = new() { Type = JsonSchemaType.Integer, Format = "int64" },
+            ["INumberOfulong"] = new()
+            {
+                Type = JsonSchemaType.Integer,
+                Format = "int64",
+            },
+            ["INumberOffloat"] = new() { Type = JsonSchemaType.Number, Format = "float" },
+            ["INumberOfdouble"] = new()
             {
                 Type = JsonSchemaType.Number,
                 Format = "double",
             },
-            ["INumberIntPtr"] = new() { Type = JsonSchemaType.Integer, Format = "int64" },
-            ["INumberUIntPtr"] = new()
+            ["INumberOfdecimal"] = new()
+            {
+                Type = JsonSchemaType.Number,
+                Format = "double",
+            },
+            ["INumberOfIntPtr"] = new()
+            {
+                Type = JsonSchemaType.Integer,
+                Format = "int64",
+            },
+            ["INumberOfUIntPtr"] = new()
             {
                 Type = JsonSchemaType.Integer,
                 Format = "int64",
