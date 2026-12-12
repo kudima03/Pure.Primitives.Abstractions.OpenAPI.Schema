@@ -27,7 +27,7 @@ The library itself does **not** reference `Pure.Primitives.Abstractions` as a Nu
 
 **Test project** (`src/Tests/`): xUnit, targets net11.0. `PrimitivesDocumentTransformerTests` directly instantiate `PrimitivesDocumentTransformer`, pass hand-crafted `OpenApiDocument` instances, and assert the resulting schema type and format. `AspNetCoreDocumentTests` run the transformer inside an in-memory ASP.NET Core application (`OpenApiApplication`, on `Microsoft.AspNetCore.TestHost`) and assert on the served `/openapi/v1.json`, so the schema names in the dictionary are checked against the ones the framework really generates. The schema names in the hand-crafted tests must be the real ones; `GeneratedNumberSchemasHaveTheNamesTheTransformerReplaces` compares them with a generated document.
 
-**Package validation:** `EnablePackageValidation = true` with `PackageValidationBaselineVersion = 0.1.0-preview.0.4.0`. Breaking changes fail the build.
+**Package validation:** `EnablePackageValidation = true` with `PackageValidationBaselineVersion = 0.1.0-preview.0.4.1`. Breaking changes fail the build.
 
 **AOT:** `IsAotCompatible = true`. Keep all new code AOT-safe (no reflection over unknown types, no `dynamic`).
 
