@@ -6,6 +6,21 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ---
 
+## [0.1.0-preview.0.4.1] — 2026-12-12
+
+### Fixed
+
+- `INumber<T>` schemas are now replaced with native numeric types. Previously
+  the transformer looked for names such as `INumberInt32`, while ASP.NET Core
+  generates `INumberOfint`, so no `INumber<T>` schema was ever matched.
+
+### Changed
+
+- `README.md` now lists the schema name generated for each supported type,
+  and documents when `IString` and custom schema names are not covered.
+
+---
+
 ## [0.1.0-preview.0.4.0] — 2026-11-11
 
 ### Added
