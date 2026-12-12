@@ -9,7 +9,7 @@ OpenAPI document transformer for the **Pure** ecosystem — replaces abstract pr
 
 ## Overview
 
-When ASP.NET Core generates an OpenAPI document for controllers or minimal API endpoints whose parameters or return types implement [`Pure.Primitives.Abstractions`](https://github.com/kudima03/Pure.Primitives.Abstractions) interfaces (`IString`, `INumber<T>`, `IDate`, etc.), the resulting schema components appear as opaque `object` types instead of the underlying primitives.
+When ASP.NET Core generates an OpenAPI document for controllers or minimal API endpoints whose parameters or return types use [`Pure.Primitives.Abstractions`](https://github.com/kudima03/Pure.Primitives.Abstractions) interfaces (`IString`, `INumber<T>`, `IDate`, etc.), the resulting schema components do not describe the underlying primitives: each is an `object` wrapping the interface's properties (`INumber<int>` becomes an object with a `numberValue` property), or an unconstrained schema (`{}`) when a custom JSON converter is registered for the interface.
 
 `Pure.Primitives.Abstractions.OpenAPI.Schema` provides `PrimitivesDocumentTransformer` — an `IOpenApiDocumentTransformer` that post-processes the generated document and replaces those abstract schema entries with the correct native OpenAPI types, so API consumers see standard primitive types in the spec.
 
@@ -19,22 +19,35 @@ When ASP.NET Core generates an OpenAPI document for controllers or minimal API e
 
 A sealed, stateless `IOpenApiDocumentTransformer`. Register it once; it applies the following schema replacements to `document.Components.Schemas`:
 
-| Schema name | OpenAPI type | Format |
-|---|---|---|
-| `IString` | `string` | — |
-| `IBool` | `boolean` | — |
-| `IChar` | `string` | *(maxLength: 1)* |
-| `IGuid` | `string` | `uuid` |
-| `IDate` | `string` | `date` |
-| `ITime` | `string` | `time` |
-| `IDateTime` | `string` | `date-time` |
-| `IDayOfWeek` | `integer` | — |
-| `INumberByte` / `INumberSByte` / `INumberInt16` / `INumberUInt16` / `INumberInt32` | `integer` | `int32` |
-| `INumberUInt32` / `INumberInt64` / `INumberUInt64` / `INumberIntPtr` / `INumberUIntPtr` | `integer` | `int64` |
-| `INumberSingle` | `number` | `float` |
-| `INumberDouble` / `INumberDecimal` | `number` | `double` |
+| Property type | Schema name | OpenAPI type | Format |
+|---|---|---|---|
+| `IString` | `IString` | `string` | — |
+| `IBool` | `IBool` | `boolean` | — |
+| `IChar` | `IChar` | `string` | *(maxLength: 1)* |
+| `IGuid` | `IGuid` | `string` | `uuid` |
+| `IDate` | `IDate` | `string` | `date` |
+| `ITime` | `ITime` | `string` | `time` |
+| `IDateTime` | `IDateTime` | `string` | `date-time` |
+| `IDayOfWeek` | `IDayOfWeek` | `integer` | — |
+| `INumber<byte>` | `INumberOfbyte` | `integer` | `int32` |
+| `INumber<sbyte>` | `INumberOfSByte` | `integer` | `int32` |
+| `INumber<short>` | `INumberOfshort` | `integer` | `int32` |
+| `INumber<ushort>` | `INumberOfushort` | `integer` | `int32` |
+| `INumber<int>` | `INumberOfint` | `integer` | `int32` |
+| `INumber<uint>` | `INumberOfuint` | `integer` | `int64` |
+| `INumber<long>` | `INumberOflong` | `integer` | `int64` |
+| `INumber<ulong>` | `INumberOfulong` | `integer` | `int64` |
+| `INumber<nint>` | `INumberOfIntPtr` | `integer` | `int64` |
+| `INumber<nuint>` | `INumberOfUIntPtr` | `integer` | `int64` |
+| `INumber<float>` | `INumberOffloat` | `number` | `float` |
+| `INumber<double>` | `INumberOfdouble` | `number` | `double` |
+| `INumber<decimal>` | `INumberOfdecimal` | `number` | `double` |
 
-Schema names follow ASP.NET Core OpenAPI's convention of concatenating the interface base name with the CLR type-argument name (e.g. `INumber<int>` → `INumberInt32`). Schemas not in the table are left unchanged.
+Schema names are the default schema reference ids of `Microsoft.AspNetCore.OpenApi`. A non-generic interface keeps its name. A closed generic type is named `<Name>Of<Argument>`, where the argument is the C# keyword for the types the framework knows by keyword (`INumber<int>` → `INumberOfint`) and the CLR type name for the rest (`INumber<sbyte>` → `INumberOfSByte`, `INumber<nint>` → `INumberOfIntPtr`).
+
+Schemas not in the table are left unchanged. The transformer finds schemas by these exact names, so an application that replaces `OpenApiOptions.CreateSchemaReferenceId` with its own naming is not covered.
+
+`IString` is an `IEnumerable<IChar>`: with the default JSON options ASP.NET Core describes an `IString` property inline as an array of `IChar` and publishes no `IString` component, so there is nothing for the transformer to replace. The `IString` row applies when a JSON converter for `IString` is registered, as the converters of [`Pure.Primitives.Abstractions.Serialization.System`](https://github.com/kudima03/Pure.Primitives.Abstractions.Serialization.System) do.
 
 ## Target Frameworks
 
@@ -58,4 +71,35 @@ builder.Services.AddOpenApi(options =>
 });
 ```
 
-After this, any `IString`, `INumber<T>`, `IDate`, and other Pure primitive interfaces used in your endpoints will appear as their native OpenAPI equivalents in the generated spec.
+After this, the component schemas of the Pure primitive interfaces used in your endpoints are published as their native OpenAPI equivalents. For example, with the `Pure.Primitives.Abstractions.Serialization.System` converters registered, this endpoint
+
+```csharp
+app.MapPost("/orders", (Order order) => order);
+
+public sealed record Order(INumber<int> Quantity, IDate Placed, IString Comment);
+```
+
+is described without the transformer as
+
+```json
+"IDate": { },
+"INumberOfint": { },
+"IString": { },
+"Order": {
+  "required": ["quantity", "placed", "comment"],
+  "type": "object",
+  "properties": {
+    "quantity": { "$ref": "#/components/schemas/INumberOfint" },
+    "placed": { "$ref": "#/components/schemas/IDate" },
+    "comment": { "$ref": "#/components/schemas/IString" }
+  }
+}
+```
+
+and with it the three primitive components become
+
+```json
+"IDate": { "type": "string", "format": "date" },
+"INumberOfint": { "type": "integer", "format": "int32" },
+"IString": { "type": "string" }
+```
