@@ -44,7 +44,7 @@ public sealed record AspNetCoreDocumentTests
             { "date", "string", "date" },
             { "time", "string", "time" },
             { "dateTime", "string", "date-time" },
-            { "dayOfWeek", "integer", null },
+            { "dayOfWeek", "string", null },
         };
     }
 
@@ -93,6 +93,23 @@ public sealed record AspNetCoreDocumentTests
         Assert.Equal(
             1,
             Referenced(schemas, Property(schemas, "char"))["maxLength"]!.GetValue<int>()
+        );
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task GeneratedDayOfWeekIsPublishedAsEnumOfDayNames(bool converted)
+    {
+        JsonObject schemas = Schemas(
+            await new OpenApiApplication(converted).DocumentAsync()
+        );
+
+        Assert.Equal(
+            PrimitivesDocumentTransformerTests.DayNames,
+            Referenced(schemas, Property(schemas, "dayOfWeek"))["enum"]!
+                .AsArray()
+                .Select(name => name!.GetValue<string>())
         );
     }
 

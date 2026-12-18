@@ -28,7 +28,7 @@ A sealed, stateless `IOpenApiDocumentTransformer`. Register it once; it applies 
 | `IDate` | `IDate` | `string` | `date` |
 | `ITime` | `ITime` | `string` | `time` |
 | `IDateTime` | `IDateTime` | `string` | `date-time` |
-| `IDayOfWeek` | `IDayOfWeek` | `integer` | — |
+| `IDayOfWeek` | `IDayOfWeek` | `string` | *(enum: `Monday`, `Tuesday`, `Wednesday`, `Thursday`, `Friday`, `Saturday`, `Sunday`)* |
 | `INumber<byte>` | `INumberOfbyte` | `integer` | `int32` |
 | `INumber<sbyte>` | `INumberOfSByte` | `integer` | `int32` |
 | `INumber<short>` | `INumberOfshort` | `integer` | `int32` |

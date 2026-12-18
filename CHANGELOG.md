@@ -6,6 +6,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ---
 
+## [Unreleased]
+
+### Changed
+
+- **Breaking:** `IDayOfWeek` is now described as a `string` with an `enum` of the
+  English day names, `Monday` to `Sunday`, instead of an `integer`. This is what the
+  converters of `Pure.Primitives.Abstractions.Serialization.System` read and write;
+  a client that followed the previous document and sent a number was rejected.
+  Regenerate clients that are generated from the document.
+
+---
+
 ## [0.1.0-preview.0.4.1] — 2026-12-12
 
 ### Fixed
