@@ -17,7 +17,20 @@ public sealed class PrimitivesDocumentTransformer : IOpenApiDocumentTransformer
             ["IDate"] = new() { Type = JsonSchemaType.String, Format = "date" },
             ["ITime"] = new() { Type = JsonSchemaType.String, Format = "time" },
             ["IDateTime"] = new() { Type = JsonSchemaType.String, Format = "date-time" },
-            ["IDayOfWeek"] = new() { Type = JsonSchemaType.Integer },
+            ["IDayOfWeek"] = new()
+            {
+                Type = JsonSchemaType.String,
+                Enum =
+                [
+                    "Monday",
+                    "Tuesday",
+                    "Wednesday",
+                    "Thursday",
+                    "Friday",
+                    "Saturday",
+                    "Sunday",
+                ],
+            },
             // INumber<T> — ASP.NET Core OpenAPI names a closed generic type
             // "<name>Of<argument>". The argument is the C# keyword for the types it knows
             // by keyword (byte, short, int, ...) and the CLR type name for the rest

@@ -4,6 +4,9 @@ namespace Pure.Primitives.Abstractions.OpenAPI.Schema.Tests;
 
 public sealed record PrimitivesDocumentTransformerTests
 {
+    internal static IEnumerable<string> DayNames =>
+        ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+
     private static OpenApiDocument BuildDocumentWithSchema(
         string name,
         JsonSchemaType type
@@ -134,7 +137,7 @@ public sealed record PrimitivesDocumentTransformerTests
     }
 
     [Fact]
-    public async Task IDayOfWeekIsReplacedWithIntegerSchema()
+    public async Task IDayOfWeekIsReplacedWithStringEnumSchema()
     {
         OpenApiDocument document = BuildDocumentWithSchema(
             "IDayOfWeek",
@@ -147,7 +150,11 @@ public sealed record PrimitivesDocumentTransformerTests
             CancellationToken.None
         );
 
-        Assert.Equal(JsonSchemaType.Integer, Schema(document, "IDayOfWeek").Type);
+        Assert.Equal(JsonSchemaType.String, Schema(document, "IDayOfWeek").Type);
+        Assert.Equal(
+            DayNames,
+            Schema(document, "IDayOfWeek").Enum!.Select(name => name!.GetValue<string>())
+        );
     }
 
     [Fact]
